@@ -2,10 +2,12 @@ NULL
 #' Make Grid / Create Grid 
 #'
 #' @param x  elevation / terrain digital model (DTM) , a SpatRast object 
-#' @param fact,... furhrer agruments for \code{\link[terra]{aggregate}}
+#' @param rasterize logical. If it is \code{TRUE}, iyt returns a SpatRast object instead of a Spatvect object.
+#' @param name output raster name
+#' @param fact,fun,filename,... furhrer agruments for \code{\link[terra]{aggregate}} or  \code{\link[terra]{rasterize}}
 #'  
 #'
-#' @importFrom terra aggregate vect
+#' @importFrom terra aggregate vect crs as.factor
 #' @importFrom sf st_polygon st_sf st_sfc
 #'
 #'
@@ -23,10 +25,19 @@ NULL
 #' plot(elev)
 #' plot(out,add=TRUE)
 #' 
+#' 
+#' outgrid <- make_grid(elev,rasterize=TRUE)
+#' 
 
-make_grid <- function(x,fact=10,
-                      ...) {
-  out <- aggregate(x,fact=fact,...)
+make_grid <- function(x,fact=10,fun=function(x,na.rm=TRUE,...){mean(x,na.rm=na.rm)},
+                      filename="",name="",rasterize=FALSE,...) {
+  if (rasterize) {
+    filenamea=""
+  } else {
+    
+    filenamea=filename
+  }
+  out <- aggregate(x,fact=fact,fun=fun,filename=filenamea,...)
   
   
   out <- out*0
@@ -61,14 +72,22 @@ make_grid <- function(x,fact=10,
   polygons <- mapply(create_square, grid_points$x, grid_points$y, MoreArgs = list(dx=dx,dy=dy), SIMPLIFY = FALSE)
   
   # Crea un oggetto sf
-  grid_sf <- st_sf(geometry = st_sfc(polygons))
-  
+  grid_sf <- st_sf(geometry = st_sfc(polygons),crs=crs(x))
+  if (name=="") name <- sprintf("grid_fact_%04d",fact)
+  grid_sf[,name] <- 1:nrow(grid_sf)
   # Visualizza la griglia
  ### plot(grid_sf$geometry, col = NA, border = "blue", main = "Griglia di poligoni")
   
   out <- vect(grid_sf)
   
+  if (rasterize) {
+    
+    out <- rasterize(x=out,y=x,field=name,fun=max,filename=filename,...) 
+    names(out) <- name
+    out <- as.factor(out)
   
+   
+  }
   
   
   ####
@@ -76,3 +95,10 @@ make_grid <- function(x,fact=10,
   
 }
 
+NULL
+#'
+#'
+#' @rdname make_grid
+#' @alias crate_grid
+
+create_grid <- function(...) {make_grid(...)}

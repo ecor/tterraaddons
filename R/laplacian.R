@@ -4,8 +4,8 @@ NULL
 #' @param x  elevation / terrain digital model (DTM) , a SpatRast object 
 #' @param w window, default is dimension of \code{laplacian_filter}. See \code{\link[terra]{focal}}
 #' @param laplacian_filter filter used to calculate the laplacian. See default
-#' @param laplacian_diagonal_filer diagonal filter: \code{matrix(c(1,0,1,0,-4,0,1,0,1), nrow=3)/2}
-#' @param laplacian_xy_filer laplacian xy filter:  \code{matrix(c(0,1,0,1,-4,1,0,1,0), nrow=3)}
+#' @param laplacian_diagonal_filter diagonal filter: \code{matrix(c(1,0,1,0,-4,0,1,0,1), nrow=3)/2}
+#' @param laplacian_xy_filter laplacian xy filter:  \code{matrix(c(0,1,0,1,-4,1,0,1,0), nrow=3)}
 #' @param diagonal_lambda weighting factor for diagonal filter against laplacian xy filter. Default is 0.5 . 
 #' @param name output raster name
 #' @param na.rm,... further arguments for \code{\link[terra]{focal}}
@@ -55,9 +55,9 @@ NULL
 #' 
 
 laplacian <- function(x,w=dim(laplacian_filter),
-                      laplacian_filter=laplacian_xy_filer*(1-diagonal_lambda)+laplacian_diagonal_filer*diagonal_lambda,
-                      laplacian_diagonal_filer=matrix(c(1,0,1,0,-4,0,1,0,1), nrow=3)/2,
-                      laplacian_xy_filer=matrix(c(0,1,0,1,-4,1,0,1,0), nrow=3),
+                      laplacian_filter=laplacian_xy_filter*(1-diagonal_lambda)+laplacian_diagonal_filter*diagonal_lambda,
+                      laplacian_diagonal_filter=matrix(c(1,0,1,0,-4,0,1,0,1), nrow=3)/2,
+                      laplacian_xy_filter=matrix(c(0,1,0,1,-4,1,0,1,0), nrow=3),
                       diagonal_lambda=0.5,
                       na.rm=FALSE,name="laplacian",
                       ...) {

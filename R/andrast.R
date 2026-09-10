@@ -10,6 +10,8 @@ NULL
 #'
 #' @importFrom terra levels levels<- as.factor
 #' @export
+#' @section Warning 
+#' Please put the layer with more catagories as first.
 #' 
 #' @examples
 #' 
@@ -100,13 +102,16 @@ andrast <- function(x,nmax_cat=100,name="andrast",class_number=FALSE,...) {
     }
   }
   
-  
+ 
   for (it in names(x)) {
-    
+   
     llout[,it] <- paste(it,llout[,it],sep=":")
     
   }
+  
+ 
   llout$value <- apply(llout[,names(x)],FUN=paste,collapse="_",MARGIN=1)
+
   
   llout <- llout[,c(names(llout)[1],"value")]
   
@@ -119,8 +124,11 @@ andrast <- function(x,nmax_cat=100,name="andrast",class_number=FALSE,...) {
   
   
   
-  out <- as.factor(out)
+ 
   names(out) <- name
+ 
+  out <- as.factor(out)
+  
   levels(out) <- llout
   
   

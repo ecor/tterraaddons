@@ -2,14 +2,31 @@
 % Please edit documentation in R/make_grid.R
 \name{make_grid}
 \alias{make_grid}
+\alias{create_grid}
 \title{Make Grid / Create Grid}
 \usage{
-make_grid(x, fact = 10, ...)
+make_grid(
+  x,
+  fact = 10,
+  fun = function(x, na.rm = TRUE, ...) {
+     mean(x, na.rm = na.rm)
+ },
+  filename = "",
+  name = "",
+  rasterize = FALSE,
+  ...
+)
+
+create_grid(...)
 }
 \arguments{
 \item{x}{elevation / terrain digital model (DTM) , a SpatRast object}
 
-\item{fact, ...}{furhrer agruments for \code{\link[terra]{aggregate}}}
+\item{fact, fun, filename, ...}{furhrer agruments for \code{\link[terra]{aggregate}} or  \code{\link[terra]{rasterize}}}
+
+\item{name}{output raster name}
+
+\item{rasterize}{logical. If it is \code{TRUE}, iyt returns a SpatRast object instead of a Spatvect object.}
 }
 \description{
 Make Grid / Create Grid
@@ -22,6 +39,9 @@ out <- make_grid(elev)
 
 plot(elev)
 plot(out,add=TRUE)
+
+
+outgrid <- make_grid(elev,rasterize=TRUE)
 
 }
 \seealso{
